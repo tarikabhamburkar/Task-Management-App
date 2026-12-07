@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Task - TaskFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .edit-page {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background: #fff9e9;
+        }
+
+        .edit-container {
+            width: 100%;
+            max-width: 550px;
+            padding: 35px;
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #eee4c8;
+            box-shadow: 0 8px 30px rgba(120, 100, 40, 0.08);
+        }
+
+        .edit-container h1 {
+            color: #51472f;
+            margin-bottom: 10px;
+        }
+
+        .edit-container p {
+            color: #82775c;
+            margin-bottom: 25px;
+        }
+
+        .edit-container .form-group {
+            margin-bottom: 20px;
+        }
+
+        .edit-container label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #695b36;
+        }
+
+        .edit-container input,
+        .edit-container select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #e8dfbd;
+            border-radius: 10px;
+            background: #fffdf5;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .edit-container input:focus,
+        .edit-container select:focus {
+            outline: none;
+            border-color: #d9b84e;
+        }
+
+        .edit-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .edit-buttons button,
+        .edit-buttons a {
+            flex: 1;
+            text-align: center;
+            padding: 13px;
+            border-radius: 10px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .save-button {
+            background: #e9cb69;
+            color: #44391e;
+            border: none;
+            font-weight: bold;
+        }
+
+        .cancel-button {
+            background: #f5f1e5;
+            color: #62583e;
+        }
+
+        .save-button:hover {
+            background: #dfbd51;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="edit-page">
+
+    <div class="edit-container">
+
+        <h1>✏️ Edit Your Task</h1>
+
+        <p>Update your task details and stay organized.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label for="title">Task Name</label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ task['title'] }}"
+                    placeholder="Enter task name"
+                    required>
+            </div>
+
+
+            <div class="form-group">
+                <label for="priority">Priority</label>
+
+                <select id="priority" name="priority">
+
+                    <option value="Low"
+                        {% if task['priority'] == 'Low' %}selected{% endif %}>
+                        Low
+                    </option>
+
+                    <option value="Medium"
+                        {% if task['priority'] == 'Medium' %}selected{% endif %}>
+                        Medium
+                    </option>
+
+                    <option value="High"
+                        {% if task['priority'] == 'High' %}selected{% endif %}>
+                        High
+                    </option>
+
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label for="due_date">Due Date</label>
+
+                <input
+                    type="date"
+                    id="due_date"
+                    name="due_date"
+                    value="{{ task['due_date'] or '' }}">
+            </div>
+
+
+            <div class="edit-buttons">
+
+                <button type="submit" class="save-button">
+                    Save Changes
+                </button>
+
+                <a href="{{ url_for('home') }}"
+                   class="cancel-button">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

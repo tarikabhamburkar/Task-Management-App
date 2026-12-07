@@ -1,0 +1,493 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - My Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">✦</span>
+            <h2>TaskFlow</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('home') }}" class="active">⌂ Dashboard</a>
+            <a href="#tasks-section">☷ My Tasks</a>
+            <a href="#add-task-section">＋ Add New Task</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {{ username[0]|upper }}
+                </div>
+                <div>
+                    <strong>{{ username }}</strong>
+                    <p>My Account</p>
+                </div>
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                ↪ Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <div>
+                <p class="section-label">YOUR PERSONAL WORKSPACE</p>
+                <h1>Hello, {{ username }}! 👋</h1>
+                <p>Organize your day and make every task count.</p>
+            </div>
+            <div class="welcome-decoration">✦</div>
+        </section>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Dashboard Statistics -->
+        <section class="statistics-section">
+
+            <div class="statistics-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <p>Total Tasks</p>
+                    <h2>{{ total_tasks }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <p>Pending Tasks</p>
+                    <h2>{{ pending_tasks }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <p>Completed Tasks</p>
+                    <h2>{{ completed_tasks }}</h2>
+                </div>
+
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-card">
+
+                <div class="progress-heading">
+                    <div>
+                        <p class="section-label">YOUR PROGRESS</p>
+                        <h3>Task Completion</h3>
+                    </div>
+                    <strong>{{ progress_percentage }}%</strong>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         style="width: {{ progress_percentage }}%;">
+                    </div>
+                </div>
+
+                <p class="progress-message">
+                    You have completed {{ completed_tasks }} out of
+                    {{ total_tasks }} tasks. Keep going!
+                </p>
+
+            </div>
+        </section>
+
+        <!-- Dashboard Analytics -->
+        <section class="content-card analytics-card">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">TASK INSIGHTS</p>
+                    <h2>Task Analytics</h2>
+                </div>
+                <span class="heading-icon">📊</span>
+            </div>
+
+            <div class="analytics-content">
+
+                <div class="chart-container">
+
+                    <div class="donut-chart"
+                         style="background: conic-gradient(#d9b94f {{ progress_percentage }}%, #f3e8bd {{ progress_percentage }}% 100%);">
+
+                        <div class="chart-center">
+                            <h2>{{ progress_percentage }}%</h2>
+                            <p>Completed</p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="chart-legend">
+
+                    <div class="legend-item">
+                        <span class="legend-dot completed-dot"></span>
+                        <div>
+                            <strong>Completed Tasks</strong>
+                            <p>{{ completed_tasks }} tasks</p>
+                        </div>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-dot pending-dot"></span>
+                        <div>
+                            <strong>Pending Tasks</strong>
+                            <p>{{ pending_tasks }} tasks</p>
+                        </div>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-dot total-dot"></span>
+                        <div>
+                            <strong>Total Tasks</strong>
+                            <p>{{ total_tasks }} tasks</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Upcoming and Overdue Tasks -->
+        <section class="content-card alerts-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">STAY ON TRACK</p>
+                    <h2>Task Deadlines</h2>
+                </div>
+                <span class="heading-icon">📅</span>
+            </div>
+
+            <div class="deadline-grid">
+
+                <!-- Upcoming Tasks -->
+                <div class="deadline-card upcoming-card">
+
+                    <div class="deadline-heading">
+                        <span>🟢</span>
+                        <div>
+                            <h3>Upcoming Tasks</h3>
+                            <p>{{ upcoming_count }} tasks</p>
+                        </div>
+                    </div>
+
+                    {% if upcoming_tasks %}
+
+                        {% for task in upcoming_tasks %}
+
+                            <div class="deadline-task">
+                                <strong>{{ task['title'] }}</strong>
+                                <span>Due: {{ task['due_date'] }}</span>
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="deadline-empty">
+                            No upcoming tasks. You're all caught up!
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- Overdue Tasks -->
+                <div class="deadline-card overdue-card">
+
+                    <div class="deadline-heading">
+                        <span>🔴</span>
+                        <div>
+                            <h3>Overdue Tasks</h3>
+                            <p>{{ overdue_count }} tasks</p>
+                        </div>
+                    </div>
+
+                    {% if overdue_tasks %}
+
+                        {% for task in overdue_tasks %}
+
+                            <div class="deadline-task">
+                                <strong>{{ task['title'] }}</strong>
+                                <span>Overdue since: {{ task['due_date'] }}</span>
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="deadline-empty">
+                            No overdue tasks. Great work!
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Add New Task -->
+        <section class="content-card" id="add-task-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">GET THINGS DONE</p>
+                    <h2>Add a New Task</h2>
+                </div>
+                <span class="heading-icon">✏️</span>
+            </div>
+
+            <form action="{{ url_for('add_task') }}"
+                  method="POST"
+                  class="new-task-form">
+
+                <div class="form-group">
+                    <label for="task">Task Name</label>
+                    <input type="text"
+                           id="task"
+                           name="task"
+                           placeholder="What do you need to do?"
+                           required>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="priority">Priority</label>
+                        <select id="priority" name="priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="due_date">Due Date</label>
+                        <input type="date"
+                               id="due_date"
+                               name="due_date">
+                    </div>
+
+                </div>
+
+                <button type="submit" class="primary-button">
+                    + Add Task
+                </button>
+
+            </form>
+        </section>
+
+        <!-- My Tasks -->
+        <section class="content-card tasks-section" id="tasks-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">STAY ORGANIZED</p>
+                    <h2>My Tasks</h2>
+                </div>
+                <span class="heading-icon">📝</span>
+            </div>
+
+            <!-- Search and Sorting -->
+            <form action="{{ url_for('home') }}"
+                  method="GET"
+                  class="task-search-form"
+                  style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+
+                <input type="text"
+                       name="q"
+                       value="{{ search_query }}"
+                       placeholder="🔍 Search your tasks..."
+                       style="flex:1; min-width:180px; padding:13px; border:1px solid #e8dfb9; border-radius:10px;">
+
+                <input type="hidden"
+                       name="status"
+                       value="{{ filter_status }}">
+
+                <select name="sort"
+                        style="padding:13px; border:1px solid #e8dfb9; border-radius:10px; background:#fffdf5;">
+
+                    <option value="newest"
+                        {% if sort_by == 'newest' %}selected{% endif %}>
+                        Newest First
+                    </option>
+
+                    <option value="priority"
+                        {% if sort_by == 'priority' %}selected{% endif %}>
+                        Priority: High to Low
+                    </option>
+
+                    <option value="due_date"
+                        {% if sort_by == 'due_date' %}selected{% endif %}>
+                        Due Date: Earliest First
+                    </option>
+
+                </select>
+
+                <button type="submit" class="primary-button">
+                    Search / Sort
+                </button>
+
+                {% if search_query %}
+                    <a href="{{ url_for('home', status=filter_status, sort=sort_by) }}"
+                       class="filter-button">
+                        Clear Search
+                    </a>
+                {% endif %}
+
+            </form>
+
+            <!-- Task Filters -->
+            <div class="task-filters">
+
+                <a href="{{ url_for('home', status='All', q=search_query, sort=sort_by) }}"
+                   class="filter-button {% if filter_status == 'All' %}filter-active{% endif %}">
+                    All Tasks
+                </a>
+
+                <a href="{{ url_for('home', status='Pending', q=search_query, sort=sort_by) }}"
+                   class="filter-button {% if filter_status == 'Pending' %}filter-active{% endif %}">
+                    Pending
+                </a>
+
+                <a href="{{ url_for('home', status='Completed', q=search_query, sort=sort_by) }}"
+                   class="filter-button {% if filter_status == 'Completed' %}filter-active{% endif %}">
+                    Completed
+                </a>
+
+            </div>
+
+            <!-- Task List -->
+            <div class="task-list">
+
+                {% if tasks %}
+
+                    {% for task in tasks %}
+
+                        <div class="modern-task-card">
+
+                            <div class="task-details">
+                                <h3>{{ task['title'] }}</h3>
+
+                                <div class="task-meta">
+
+                                    <span class="status-badge
+                                        {% if task['status'] == 'Completed' %}
+                                            status-completed
+                                        {% else %}
+                                            status-pending
+                                        {% endif %}">
+                                        {{ task['status'] }}
+                                    </span>
+
+                                    <span class="priority-badge priority-{{ task['priority']|lower }}">
+                                        {{ task['priority'] }} Priority
+                                    </span>
+
+                                    {% if task['due_date'] %}
+                                        <span class="due-date">
+                                            📅 {{ task['due_date'] }}
+                                        </span>
+                                    {% endif %}
+
+                                </div>
+                            </div>
+
+                            <div class="task-actions">
+
+                                {% if task['status'] == 'Pending' %}
+
+                                    <form action="{{ url_for('complete_task', task_id=task['id']) }}"
+                                          method="POST">
+
+                                        <button type="submit" class="complete-button">
+                                            ✓ Complete
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                                <a href="{{ url_for('edit_task', task_id=task['id']) }}"
+                                   class="edit-button">
+                                    ✏️ Edit
+                                </a>
+
+                                <form action="{{ url_for('delete_task', task_id=task['id']) }}"
+                                      method="POST"
+                                      onsubmit="return confirm('Are you sure you want to delete this task?');">
+
+                                    <button type="submit" class="delete-button">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <div class="empty-icon">🌼</div>
+
+                        {% if search_query %}
+                            <h3>No matching tasks found!</h3>
+                            <p>Try searching with a different task name.</p>
+
+                        {% elif filter_status == 'Pending' %}
+                            <h3>No pending tasks!</h3>
+                            <p>You have no pending tasks right now.</p>
+
+                        {% elif filter_status == 'Completed' %}
+                            <h3>No completed tasks yet!</h3>
+                            <p>Complete a task and it will appear here.</p>
+
+                        {% else %}
+                            <h3>No tasks added yet!</h3>
+                            <p>Add your first task and start organizing your day.</p>
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            Made with care ✨ | TaskFlow Task Management Application
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>
