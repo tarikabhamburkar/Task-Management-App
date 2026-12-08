@@ -71,6 +71,14 @@ def create_table():
 
 
 # =====================================
+# INITIALIZE DATABASE FOR RENDER
+# =====================================
+
+# This runs when Gunicorn imports the application.
+create_table()
+
+
+# =====================================
 # REGISTER
 # =====================================
 
@@ -556,7 +564,4 @@ def logout():
 # =====================================
 
 if __name__ == "__main__":
-
-    create_table()
-
     app.run(debug=True)
